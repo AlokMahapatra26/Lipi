@@ -168,7 +168,7 @@ export default function SettingsPage() {
           <div>
             <h2 className="text-lg font-semibold mb-2">About</h2>
             <p className="text-sm text-muted-foreground">
-              ScriptWriter Pro v1.0.0
+              Lipiscript v1.0.0
             </p>
             <p className="text-sm text-muted-foreground mt-1">
               Professional offline script writing tool

@@ -1,5 +1,4 @@
 import { Extension } from '@tiptap/core';
-import { Plugin, PluginKey } from '@tiptap/pm/state';
 import Paragraph from '@tiptap/extension-paragraph';
 
 // Extend Paragraph to support custom classes
@@ -86,43 +85,6 @@ export const ScreenplayExtension = Extension.create<ScreenplayOptions>({
         return true;
       },
       
-      // Enter key - maintain format or switch to dialogue
-      'Enter': () => {
-        const { state } = this.editor;
-        const { $from } = state.selection;
-        const node = $from.node();
-        
-        if (node.type.name === 'paragraph') {
-          const currentClass = node.attrs.class || 'action';
-          
-          // After character name, switch to dialogue
-          if (currentClass === 'character') {
-            setTimeout(() => {
-              this.editor.commands.updateAttributes('paragraph', { 
-                class: 'dialogue' 
-              });
-            }, 0);
-          }
-          // After dialogue, stay in dialogue
-          else if (currentClass === 'dialogue') {
-            setTimeout(() => {
-              this.editor.commands.updateAttributes('paragraph', { 
-                class: 'dialogue' 
-              });
-            }, 0);
-          }
-          // Default to action for other cases
-          else {
-            setTimeout(() => {
-              this.editor.commands.updateAttributes('paragraph', { 
-                class: 'action' 
-              });
-            }, 0);
-          }
-        }
-        return false; // Allow default Enter behavior
-      },
-      
       // Tab to cycle through formats
       'Tab': () => {
         const { state } = this.editor;
@@ -143,61 +105,5 @@ export const ScreenplayExtension = Extension.create<ScreenplayOptions>({
         return false;
       },
     };
-  },
-
-  addProseMirrorPlugins() {
-    return [
-      new Plugin({
-        key: new PluginKey('screenplayAutoFormat'),
-        appendTransaction: (transactions, oldState, newState) => {
-          const tr = newState.tr;
-          let modified = false;
-
-          newState.doc.descendants((node, pos) => {
-            if (node.type.name === 'paragraph' && node.textContent) {
-              const text = node.textContent.trim();
-              const currentClass = node.attrs.class;
-              
-              // Auto-detect scene headings
-              if (/^(INT\.|EXT\.|INT\.\/EXT\.|I\/E\.|INT\s|EXT\s)/i.test(text)) {
-                if (currentClass !== 'scene-heading') {
-                  tr.setNodeMarkup(pos, undefined, { 
-                    ...node.attrs, 
-                    class: 'scene-heading' 
-                  });
-                  modified = true;
-                }
-              }
-              
-              // Auto-detect transitions
-              else if (text.endsWith('TO:') || text.startsWith('>')) {
-                if (currentClass !== 'transition') {
-                  tr.setNodeMarkup(pos, undefined, { 
-                    ...node.attrs, 
-                    class: 'transition' 
-                  });
-                  modified = true;
-                }
-              }
-              
-              // Auto-detect all caps character names (only if short enough)
-              else if (text === text.toUpperCase() && 
-                       text.length > 0 && 
-                       text.length < 40 &&
-                       /[A-Z]/.test(text) &&
-                       currentClass === 'action') {
-                tr.setNodeMarkup(pos, undefined, { 
-                  ...node.attrs, 
-                  class: 'character' 
-                });
-                modified = true;
-              }
-            }
-          });
-
-          return modified ? tr : null;
-        },
-      }),
-    ];
   },
 });
