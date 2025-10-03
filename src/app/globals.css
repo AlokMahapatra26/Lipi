@@ -1,7 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+/* @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap'); */
 
 @custom-variant dark (&:is(.dark *));
+
+
 
 @theme inline {
   --color-background: var(--background);
@@ -123,13 +126,15 @@
 
 
 
-/* Screenplay Format Styles */
+
+/* Screenplay Format Styles - Celtx-inspired */
 .screenplay-format {
-  font-family: 'Courier Prime', 'Courier New', monospace !important;
+  font-family: 'Courier Prime', 'Courier New', Courier, monospace !important;
   font-size: 12pt !important;
   line-height: 1.5 !important;
   max-width: 8.5in !important;
   padding: 1in !important;
+  color: hsl(var(--foreground)) !important;
 }
 
 /* Remove prose defaults for screenplay */
@@ -139,11 +144,18 @@
 
 .screenplay-format p {
   margin: 0 !important;
-  padding: 0 !important;
-  min-height: 1em;
+  padding: 0.25em 0.5em !important;
+  min-height: 1.5em;
+  transition: all 0.15s ease;
+  border-radius: 3px;
 }
 
-/* Scene Heading */
+/* Hover effect on all paragraphs */
+.screenplay-format p:hover {
+  outline: 2px solid hsl(var(--primary) / 0.1);
+}
+
+/* Scene Heading - Dark background like Celtx */
 .screenplay-format .scene-heading {
   font-weight: 700 !important;
   text-transform: uppercase !important;
@@ -151,6 +163,10 @@
   margin-bottom: 1em !important;
   margin-left: 0 !important;
   margin-right: 0 !important;
+  background: hsl(var(--scene-bg)) !important;
+  padding: 0.4em 0.6em !important;
+  border-left: 4px solid hsl(var(--primary)) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
 /* Action */
@@ -159,36 +175,47 @@
   margin-bottom: 1em !important;
   margin-left: 0 !important;
   margin-right: 0 !important;
-}
-
-/* Character */
-.screenplay-format .character {
-  text-transform: uppercase !important;
-  margin-top: 1em !important;
-  margin-bottom: 0 !important;
-  margin-left: 3.5in !important;
-  margin-right: 0 !important;
+  background: transparent !important;
   font-weight: 400 !important;
 }
 
-/* Dialogue */
-.screenplay-format .dialogue {
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
-  margin-left: 2.5in !important;
-  margin-right: 2.5in !important;
+/* Character - Subtle background */
+.screenplay-format .character {
+  text-transform: uppercase !important;
+  margin-top: 1em !important;
+  margin-bottom: 0.2em !important;
+  margin-left: 3.5in !important;
+  margin-right: 0 !important;
+  font-weight: 700 !important;
+  background: hsl(var(--character-bg)) !important;
+  border-left: 3px solid hsl(var(--primary) / 0.3) !important;
+  letter-spacing: 0.02em;
 }
 
-/* Parenthetical */
+/* Dialogue - Clean white background */
+.screenplay-format .dialogue {
+  margin-top: 0 !important;
+  margin-bottom: 0.2em !important;
+  margin-left: 2.5in !important;
+  margin-right: 2.5in !important;
+  background: hsl(var(--dialogue-bg)) !important;
+  font-weight: 400 !important;
+  border-left: 2px solid hsl(var(--primary) / 0.1) !important;
+}
+
+/* Parenthetical - Subtle yellow tint */
 .screenplay-format .parenthetical {
   margin-top: 0 !important;
-  margin-bottom: 0 !important;
+  margin-bottom: 0.2em !important;
   margin-left: 3in !important;
   margin-right: 3in !important;
   font-style: italic !important;
+  background: hsl(var(--parenthetical-bg)) !important;
+  font-weight: 400 !important;
+  opacity: 0.9;
 }
 
-/* Transition */
+/* Transition - Right aligned with background */
 .screenplay-format .transition {
   text-transform: uppercase !important;
   text-align: right !important;
@@ -196,7 +223,10 @@
   margin-bottom: 2em !important;
   margin-left: 0 !important;
   margin-right: 0 !important;
-  font-weight: 400 !important;
+  font-weight: 700 !important;
+  background: hsl(var(--transition-bg)) !important;
+  border-right: 4px solid hsl(var(--primary)) !important;
+  letter-spacing: 0.05em;
 }
 
 /* Bold, Italic, Underline */
@@ -210,11 +240,18 @@
 
 .screenplay-format u {
   text-decoration: underline !important;
+  text-underline-offset: 2px;
 }
 
 /* Focus styles */
 .screenplay-format:focus {
   outline: none;
+}
+
+/* Active paragraph indicator */
+.screenplay-format p:focus-within {
+  outline: 2px solid hsl(var(--primary) / 0.3);
+  outline-offset: -2px;
 }
 
 /* Responsive adjustments */
@@ -236,5 +273,17 @@
   .screenplay-format .parenthetical {
     margin-left: 1.5in !important;
     margin-right: 1.5in !important;
+  }
+}
+
+/* Print styles */
+@media print {
+  .screenplay-format .scene-heading,
+  .screenplay-format .character,
+  .screenplay-format .dialogue,
+  .screenplay-format .parenthetical,
+  .screenplay-format .transition {
+    background: transparent !important;
+    border: none !important;
   }
 }

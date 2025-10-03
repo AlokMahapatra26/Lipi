@@ -24,7 +24,7 @@ export default function Home() {
           {/* Hero */}
           <div className="text-center mb-16">
             <h1 className="text-5xl md:text-7xl font-bold mb-4 tracking-tight">
-              Write Your Story
+              Lipi 
             </h1>
             <p className="text-lg text-muted-foreground mb-8">
               Professional screenplay writing, offline & distraction-free
