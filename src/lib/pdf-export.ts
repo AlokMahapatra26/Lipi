@@ -8,55 +8,103 @@ export class PDFExporter {
       format: 'letter',
     });
 
-    const pageWidth = 8.5;
     const pageHeight = 11;
-    const margin = 1;
-    const lineHeight = 0.167;
-    let currentY = margin;
+    const margin = 1.5;
+    const lineHeight = 12 / 72; // 12pt converted to inches
+    let currentY = 1;
 
-    doc.setFont('courier');
-    doc.setFontSize(12);
-
+    // Parse HTML
     const parser = new DOMParser();
     const htmlDoc = parser.parseFromString(content, 'text/html');
     const paragraphs = htmlDoc.querySelectorAll('p');
 
-    paragraphs.forEach((p) => {
-      const className = p.className;
-      const text = p.textContent || '';
+    // Title page
+    doc.setFont("courier", "bold");
+    doc.setFontSize(14);
+    doc.text(title.toUpperCase(), 4.25, 5.5, { align: 'center' });
+    
+    if (paragraphs.length > 0) {
+      doc.addPage();
+      currentY = 1;
+    }
 
-      if (currentY > pageHeight - margin) {
-        doc.addPage();
-        currentY = margin;
+    paragraphs.forEach((p) => {
+      const className = p.className || 'action';
+      const text = p.textContent?.trim() || '';
+      
+      if (!text) {
+        currentY += lineHeight;
+        return;
       }
 
+      // Check for new page
+      if (currentY > pageHeight - 1) {
+        doc.addPage();
+        currentY = 1;
+      }
+
+      let xPos = margin;
+      let maxWidth = 6; // Default for action
+      
+      // Set font and position based on element type
       switch (className) {
         case 'scene-heading':
+          doc.setFont("courier", "bold");
           doc.setFontSize(12);
-          doc.text(text, margin, currentY);
-          currentY += lineHeight * 2;
+          xPos = margin;
+          maxWidth = 6;
           break;
+          
         case 'character':
-          doc.text(text, 3.5, currentY);
-          currentY += lineHeight;
+          doc.setFont("courier", "normal");
+          doc.setFontSize(12);
+          xPos = 3.7;
+          maxWidth = 2;
           break;
+          
         case 'dialogue':
-          const dialogueLines = doc.splitTextToSize(text, 3.5);
-          doc.text(dialogueLines, 2.5, currentY);
-          currentY += dialogueLines.length * lineHeight;
+          doc.setFont("courier", "normal");
+          doc.setFontSize(12);
+          xPos = 2.5;
+          maxWidth = 3.5;
           break;
+          
         case 'parenthetical':
-          doc.text(text, 3, currentY);
-          currentY += lineHeight;
+          doc.setFont("courier", "italic");
+          doc.setFontSize(12);
+          xPos = 3.1;
+          maxWidth = 2.4;
           break;
+          
         case 'transition':
-          doc.text(text, pageWidth - margin - 2, currentY);
+          doc.setFont("courier", "normal");
+          doc.setFontSize(12);
+          doc.text(text.toUpperCase(), 7.5, currentY, { align: 'right' });
           currentY += lineHeight * 2;
-          break;
-        default:
-          const actionLines = doc.splitTextToSize(text, pageWidth - 2 * margin);
-          doc.text(actionLines, margin, currentY);
-          currentY += actionLines.length * lineHeight;
+          return;
+          
+        default: // action
+          doc.setFont("courier", "normal");
+          doc.setFontSize(12);
+          xPos = margin;
+          maxWidth = 6;
+      }
+
+      // Split and render text
+      const lines = doc.splitTextToSize(text, maxWidth);
+      
+      lines.forEach((line: string, index: number) => {
+        if (currentY > pageHeight - 1) {
+          doc.addPage();
+          currentY = 1;
+        }
+        doc.text(line, xPos, currentY);
+        currentY += lineHeight;
+      });
+
+      // Add extra spacing after scene headings and transitions
+      if (className === 'scene-heading') {
+        currentY += lineHeight;
       }
     });
 

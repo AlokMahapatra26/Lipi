@@ -5,7 +5,7 @@ import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import CharacterCount from '@tiptap/extension-character-count';
 import Underline from '@tiptap/extension-underline';
-import { ScreenplayExtension } from '@/lib/extensions/screenplay-extention';
+import { CustomParagraph, ScreenplayExtension } from '@/lib/extensions/screenplay-extention';
 import { FormattingToolbar } from './formatting-toolbar';
 import { useEffect } from 'react';
 
@@ -19,8 +19,10 @@ export function ScriptEditor({ content, onChange, placeholder }: ScriptEditorPro
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
+        paragraph: false, // Disable default paragraph
         heading: false,
       }),
+      CustomParagraph, // Use custom paragraph with class support
       Placeholder.configure({
         placeholder: placeholder || 'Start writing your script... (Use Ctrl+Shift+S for Scene Heading)',
       }),
@@ -35,7 +37,7 @@ export function ScriptEditor({ content, onChange, placeholder }: ScriptEditorPro
     },
     editorProps: {
       attributes: {
-        class: 'prose prose-sm sm:prose lg:prose-lg xl:prose-2xl mx-auto focus:outline-none min-h-screen p-8 screenplay-format',
+        class: 'screenplay-format mx-auto focus:outline-none min-h-screen',
       },
     },
   });

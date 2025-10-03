@@ -120,3 +120,121 @@
     @apply bg-background text-foreground;
   }
 }
+
+
+
+/* Screenplay Format Styles */
+.screenplay-format {
+  font-family: 'Courier Prime', 'Courier New', monospace !important;
+  font-size: 12pt !important;
+  line-height: 1.5 !important;
+  max-width: 8.5in !important;
+  padding: 1in !important;
+}
+
+/* Remove prose defaults for screenplay */
+.screenplay-format.prose {
+  @apply max-w-none;
+}
+
+.screenplay-format p {
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 1em;
+}
+
+/* Scene Heading */
+.screenplay-format .scene-heading {
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  margin-top: 2em !important;
+  margin-bottom: 1em !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* Action */
+.screenplay-format .action {
+  margin-top: 1em !important;
+  margin-bottom: 1em !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* Character */
+.screenplay-format .character {
+  text-transform: uppercase !important;
+  margin-top: 1em !important;
+  margin-bottom: 0 !important;
+  margin-left: 3.5in !important;
+  margin-right: 0 !important;
+  font-weight: 400 !important;
+}
+
+/* Dialogue */
+.screenplay-format .dialogue {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  margin-left: 2.5in !important;
+  margin-right: 2.5in !important;
+}
+
+/* Parenthetical */
+.screenplay-format .parenthetical {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  margin-left: 3in !important;
+  margin-right: 3in !important;
+  font-style: italic !important;
+}
+
+/* Transition */
+.screenplay-format .transition {
+  text-transform: uppercase !important;
+  text-align: right !important;
+  margin-top: 1em !important;
+  margin-bottom: 2em !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  font-weight: 400 !important;
+}
+
+/* Bold, Italic, Underline */
+.screenplay-format strong {
+  font-weight: 700 !important;
+}
+
+.screenplay-format em {
+  font-style: italic !important;
+}
+
+.screenplay-format u {
+  text-decoration: underline !important;
+}
+
+/* Focus styles */
+.screenplay-format:focus {
+  outline: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .screenplay-format {
+    padding: 0.5in !important;
+    font-size: 11pt !important;
+  }
+  
+  .screenplay-format .character {
+    margin-left: 2in !important;
+  }
+  
+  .screenplay-format .dialogue {
+    margin-left: 1in !important;
+    margin-right: 1in !important;
+  }
+  
+  .screenplay-format .parenthetical {
+    margin-left: 1.5in !important;
+    margin-right: 1.5in !important;
+  }
+}
