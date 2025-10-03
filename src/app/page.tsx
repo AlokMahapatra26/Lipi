@@ -1,103 +1,131 @@
-import Image from "next/image";
+'use client';
+
+import { useState, useEffect } from 'react';
+import { ScriptEditor } from '@/components/script-editor';
+import { BottomNav } from '@/components/bottom-nav';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { db, Script } from '@/lib/db';
+import { PDFExporter } from '@/lib/pdf-export';
+import { FileImporter } from '@/lib/file-import';
+import { Download, Upload, Save, Menu } from 'lucide-react';
+import { toast } from 'sonner';
+import { useLiveQuery } from 'dexie-react-hooks';
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [currentScript, setCurrentScript] = useState<Script>({
+    title: 'Untitled Script',
+    content: '',
+    format: 'screenplay',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+  
+  
+  const scripts = useLiveQuery(() => db.scripts.toArray());
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  const handleSave = async () => {
+    try {
+      if (currentScript.id) {
+        await db.scripts.update(currentScript.id, {
+          ...currentScript,
+          updatedAt: new Date(),
+        });
+      } else {
+        const id = await db.scripts.add({
+          ...currentScript,
+          updatedAt: new Date(),
+        });
+        setCurrentScript({ ...currentScript, id: id as number });
+      }
+      
+      toast.success("script saved successfully")
+    } catch (error) {
+     toast.error("failed to save script")
+    }
+  };
+
+  const handleExport = async () => {
+    try {
+      await PDFExporter.exportToPDF(currentScript.title, currentScript.content);
+      toast.success("pdf exported successfully")
+    } catch (error) {
+      toast.error("failed to export pdf")
+    }
+  };
+
+  const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const imported = await FileImporter.importFile(file);
+      setCurrentScript({
+        ...currentScript,
+        title: imported.title,
+        content: imported.content,
+        updatedAt: new Date(),
+      });
+      
+      toast.success("file imported successfully")
+    } catch (error) {
+      toast.error("failed to import file")
+    }
+  };
+
+  useEffect(() => {
+    const autoSave = setInterval(() => {
+      if (currentScript.content) {
+        handleSave();
+      }
+    }, 30000);
+
+    return () => clearInterval(autoSave);
+  }, [currentScript]);
+
+  return (
+    <div className="min-h-screen pb-20 md:pb-0">
+      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-sm border-b">
+        <div className="container flex items-center justify-between h-16 px-4">
+          <Input
+            value={currentScript.title}
+            onChange={(e) => setCurrentScript({ ...currentScript, title: e.target.value })}
+            className="max-w-xs border-none focus-visible:ring-0"
+          />
+          
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" onClick={handleSave}>
+              <Save className="w-5 h-5" />
+            </Button>
+            
+            <Button variant="ghost" size="icon" onClick={handleExport}>
+              <Download className="w-5 h-5" />
+            </Button>
+            
+            <Button variant="ghost" size="icon" asChild>
+              <label htmlFor="file-upload">
+                <Upload className="w-5 h-5" />
+                <input
+                  id="file-upload"
+                  type="file"
+                  accept=".txt,.fountain,.html"
+                  onChange={handleImport}
+                  className="hidden"
+                />
+              </label>
+            </Button>
+          </div>
         </div>
+      </header>
+
+      <main className="container mx-auto">
+        <ScriptEditor
+          content={currentScript.content}
+          onChange={(content) => setCurrentScript({ ...currentScript, content })}
+        />
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+
+      <BottomNav />
     </div>
   );
 }
